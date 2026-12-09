@@ -16,6 +16,10 @@
 # Name of the Distro to build (full name, without special characters)
   DISTRONAME="ROCKNIX"
 
+  # GFA ROM: name reported on the device (os-release OS_NAME). DISTRONAME stays
+  # unchanged because build paths and update file names depend on it.
+  OS_DISPLAY_NAME="GFA-ROM"
+
 # Name of the OS to build (full name, lower case, without special characters)
   OSNAME="rocknix"
 

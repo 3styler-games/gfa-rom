@@ -55,7 +55,7 @@ case "${DEVICE}" in
     ;;
   RK3588)
     [ "${ENABLE_32BIT}" == "true" ] && EMUS_32BIT="box86 desmume-lr gpsp-lr pcsx_rearmed-lr yabadabadoo-lr"
-    PKG_EMUS+=" aethersx2-sa armsx2-sa azahar-sa dolphin-sa drastic-sa mednafen melonds-sa supermodel-sa vita3kplus-sa vita3k-sa"
+    PKG_EMUS+=" aethersx2-sa armsx2-sa azahar-sa dolphin-sa drastic-sa eden-sa mednafen melonds-sa supermodel-sa vita3kplus-sa vita3k-sa"
     LIBRETRO_CORES+=" beetle-psx-lr beetle-saturn-lr bsnes-lr bsnes-hd-lr dolphin-lr uae4arm-lr"
     ;;
   SM6115)
@@ -685,6 +685,15 @@ makeinstall_target() {
       add_emu_core wiiu cemu cemu-sa true
       add_es_system wiiu
       install_script "Start CEMU.sh"
+      ;;
+  esac
+
+  ### Nintendo Switch
+  case ${DEVICE} in
+    RK3588)
+      add_emu_core switch eden eden-sa true
+      add_es_system switch
+      install_script "Start Eden.sh"
       ;;
   esac
 

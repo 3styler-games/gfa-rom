@@ -1,3 +1,26 @@
+# GFA ROM
+
+GFA ROM is an unofficial personal fork of [ROCKNIX](https://github.com/ROCKNIX/distribution) for the **GameForce Ace** (RK3588). It is not affiliated with or supported by the ROCKNIX team, so please do not report GFA ROM problems to them.
+
+What differs from ROCKNIX:
+
+* Based on the stable ROCKNIX release `20261202`.
+* Adds the [Eden](https://eden-emu.dev) Nintendo Switch emulator (`eden-sa`) and a **Switch** system in EmulationStation (RK3588 only). The package is adapted from the `eden-sa` package of [ROCKNIXK](https://github.com/UzuCore/ROCKNIXK).
+* The device reports itself as `GFA-ROM`, so it is not offered official ROCKNIX updates. Update by copying a GFA ROM `.tar` into the `update` share.
+
+Switch notes:
+
+* Games go to `roms/switch` (`.xci .nsp .nsz .xcz .nca .nso .nro`).
+* Eden needs your own `prod.keys` in `roms/bios/eden/keys` and your own Switch firmware (install it in Eden: Tools > Install Firmware). Neither is included.
+* Open the Eden interface from Tools > Start Eden.
+* Switch emulation on the RK3588 is experimental. Expect light 2D games to run and most 3D games to be slow.
+
+Build: Actions > Build > Run workflow on the `gfa` branch (RK3588 is preselected). The finished image and update file are published as a release of this repository.
+
+The original ROCKNIX README follows.
+
+---
+
 <img src="https://github.com/ROCKNIX/distribution/blob/next/distributions/ROCKNIX/logos/rocknix-logo.png?raw=yes" width=192>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[![Latest Version](https://img.shields.io/github/release/ROCKNIX/distribution.svg?color=FF5555&label=latest%20version&style=flat-square)](https://github.com/ROCKNIX/distribution/releases/latest) [![Activity](https://img.shields.io/github/commit-activity/m/ROCKNIX/distribution?color=FF5555&style=flat-square)](https://github.com/ROCKNIX/distribution/commits) [![Pull Requests](https://img.shields.io/github/issues-pr-closed/ROCKNIX/distribution?color=FF5555&style=flat-square)](https://github.com/ROCKNIX/distribution/pulls) [![Discord Server](https://img.shields.io/discord/948029830325235753?color=FF5555&label=chat&style=flat-square)](https://discord.gg/seTxckZjJy)
 
 ---

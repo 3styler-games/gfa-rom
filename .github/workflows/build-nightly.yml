@@ -34,7 +34,7 @@ on:
       RK3588:
         description: 'RK3588'
         required: false
-        default: false
+        default: true
         type: boolean
       S922X:
         description: 'S922X'
@@ -90,6 +90,10 @@ on:
   pull_request:
     types: [ assigned ]
 
+permissions:
+  actions: write
+  contents: write
+
 jobs:
   set-envs:
     if: (github.event_name != 'schedule') || (github.repository == 'ROCKNIX/distribution' && github.ref_name == 'next')
@@ -105,8 +109,8 @@ jobs:
       - name: Set lowercase owner name
         id: set-envs
         run: |
-          OWNER_LC="${OWNER,,}"
-          echo "OWNER_OUTPUT=${OWNER_LC}" >> $GITHUB_OUTPUT
+          # GFA ROM: reuse the public ROCKNIX build image
+          echo "OWNER_OUTPUT=rocknix" >> $GITHUB_OUTPUT
         env:
           OWNER: ${{ github.repository_owner }}
       - name: Determine release type
@@ -177,20 +181,11 @@ jobs:
           
           echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
 
-  build-docker:
-    if: github.event_name != 'schedule' || (github.repository == 'ROCKNIX/distribution' && github.ref_name == 'next')
-    name: Docker
-    needs: set-envs
-    uses: ./.github/workflows/build-docker-image.yml
-    with:
-      OWNER_LC: ${{ needs.set-envs.outputs.OWNER_LC }}
-
   build-devices:
     if: (github.event_name != 'schedule') || (github.repository == 'ROCKNIX/distribution' && github.ref_name == 'next')
     name: Build Devices
     needs:
       - set-envs
-      - build-docker
     strategy:
       fail-fast: false
       matrix:
@@ -213,6 +208,40 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run retry-workflow.yml -F run_id=${{ github.run_id }}
+
+  release-gfa:
+    if: ${{ always() && !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && github.repository_owner != 'ROCKNIX' && github.event_name == 'workflow_dispatch' }}
+    name: Release GFA ROM
+    needs: build-devices
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Maximize build space
+        uses: justinthelaw/maximize-github-runner-space@v0.9.0
+        with:
+          skip-components: docker-engine,gh-cli
+      - name: Download images
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ROCKNIX-image*
+          merge-multiple: true
+      - name: Download updates
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ROCKNIX-update*
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="gfa-$(date +'%Y%m%d-%H%M')"
+          FILES=$(find . -type f \( -name "*.tar" -o -name "*.img.gz" -o -name "*.sha256" \))
+          gh release create "${TAG}" ${FILES} \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "GFA ROM ${TAG#gfa-}" \
+            --notes "GFA ROM for the GameForce Ace, based on ROCKNIX, with the Eden Switch emulator. Unofficial build, not supported by ROCKNIX."
 
   release-nightly:
      if: ${{ always() && !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && github.repository_owner == 'ROCKNIX' && needs.set-envs.outputs.NIGHTLY == 'yes' && github.event_name != 'pull_request' }}
