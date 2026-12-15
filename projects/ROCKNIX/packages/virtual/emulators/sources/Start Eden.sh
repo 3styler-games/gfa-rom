@@ -5,4 +5,6 @@
 
 source /etc/profile
 
+sway_fullscreen "eden" "pidof" &
+
 /usr/bin/start_eden.sh >/dev/null 2>&1

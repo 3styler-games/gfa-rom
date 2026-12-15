@@ -64,6 +64,14 @@ link_eden_directory /storage/.local/share/eden "${CONF_DIR}" || exit 1
 link_eden_directory "${CONF_DIR}/nand" "${BIOS_DIR}/nand" || exit 1
 link_eden_directory "${CONF_DIR}/keys" "${BIOS_DIR}/keys" || exit 1
 
+# Per-system / per-game internal resolution from EmulationStation
+GAME=$(echo "${1}" | sed "s#^/.*/##")
+PLATFORM=$(echo "${2:-switch}" | sed "s#^/.*/##")
+RESOLUTION=$(get_setting internal_resolution "${PLATFORM}" "${GAME}")
+if [ -n "${1:-}" ] && [ -n "${RESOLUTION}" ] && [ "${RESOLUTION}" != "default" ]; then
+    sed -i "s/^resolution_setup\\\\default=.*/resolution_setup\\\\default=false/; s/^resolution_setup=.*/resolution_setup=${RESOLUTION}/" "${CONF_FILE}"
+fi
+
 # Mali (libmali and Panfrost) has no accelerated X11, so stay on Wayland there.
 case "${HW_DEVICE}" in
     RK3566|RK3576|RK3588|S922X)
