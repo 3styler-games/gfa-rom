@@ -5,3 +5,10 @@ DAEMONS=("nmbd" "smbd")
 
 mkdir -p /run/${SVC}
 ln -s /etc/${SVC}/${CONF} /run/${SVC}/${CONF}
+
+# 007-rootpw runs before smb.conf is in place, so add the root user here if it is missing
+if ! grep -q "^root:" /storage/.cache/samba/smbpasswd 2>/dev/null
+then
+  ROOTPASS=$(get_setting root.password)
+  printf '%s\n%s\n' "${ROOTPASS}" "${ROOTPASS}" | smbpasswd -sa root >/dev/null 2>&1
+fi
