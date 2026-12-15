@@ -8,6 +8,12 @@
 
 . /etc/profile
 
+# libmali's Vulkan driver cannot initialize Eden's renderer
+if [ -x "/usr/bin/gpudriver" ] && [ "$(/usr/bin/gpudriver)" = "libmali" ]; then
+    text_viewer -w -f 64 -t "Panfrost Required" -m "Eden needs the Panfrost GPU driver. Set System Settings > GPU Driver to panfrost, reboot and try again."
+    exit 0
+fi
+
 CONF_DIR="/storage/.config/eden"
 CONF_FILE="${CONF_DIR}/qt-config.ini"
 BIOS_DIR="/storage/roms/bios/eden"
