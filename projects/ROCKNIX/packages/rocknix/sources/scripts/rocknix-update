@@ -12,9 +12,40 @@ ENDPOINT_URL="https://update.rocknix.org"
 MACHINEIDFILE=/storage/.cache/systemd-machine-id
 USERID=$(cat ${MACHINEIDFILE})
 
+GFA_REPO="3styler-games/gfa-rom"
+
+# GFA ROM: list the .tar URLs for this SoC from the fork's GitHub releases, newest first.
+gfa_tar_urls() {
+    curl -s -S -L "https://api.github.com/repos/${GFA_REPO}/releases?per_page=30" |
+        jq -r '.[] | select(.draft == false) | .assets[].browser_download_url' |
+        grep "/ROCKNIX-${HW_DEVICE}\.${HW_ARCH}-[0-9]\{8\}\.tar$"
+}
+
+gfa_check_update() {
+    custom_force="${1:-$FORCE}"
+    urls=$(gfa_tar_urls)
+    case "$custom_force" in
+        [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9])
+            echo "$urls" | grep -- "-${custom_force}\.tar$" | head -n 1
+            return 0
+            ;;
+    esac
+    latest=$(echo "$urls" | head -n 1)
+    [ -n "$latest" ] || return 1
+    version=${latest##*-}
+    version=${version%.tar}
+    if [ "$custom_force" = "1" ] || [ "$version" -gt "${OS_VERSION}" ] 2>/dev/null; then
+        echo "$latest"
+    fi
+}
+
 # Function to check for an update. It returns a URL if an update is available.
 check_update() {
     custom_force="${1:-$FORCE}"
+    if [ "${OS_NAME}" = "GFA-ROM" ]; then
+        gfa_check_update "$custom_force"
+        return $?
+    fi
 
     update_url=$(curl -s -S -X POST \
         -F "OS=${OS_NAME}" \
@@ -33,6 +64,10 @@ check_update() {
 
 # Function to get list of releases
 get_releases() {
+    if [ "${OS_NAME}" = "GFA-ROM" ]; then
+        gfa_tar_urls | sed 's#.*-\([0-9]\{8\}\)\.tar$#\1#'
+        return 0
+    fi
     releases=$(curl -s -S -X POST \
         -F "OS=${OS_NAME}" \
         -F "ARCH=${HW_ARCH}" \
