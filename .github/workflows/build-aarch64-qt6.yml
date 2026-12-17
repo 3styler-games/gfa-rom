@@ -46,8 +46,10 @@ jobs:
 
       - name: Retrieve ccache
         run: |
-          URL="https://github.com/ROCKNIX/distribution-cache/releases/download/ccache/ccache-aarch64-${{ inputs.DEVICE }}-qt6.tar"
-          curl -L --fail --silent --show-error "$URL" | tar -xvf - || echo "Cache archive not found, skipping." 
+          NAME="ccache-aarch64-${{ inputs.DEVICE }}-qt6.tar"
+          for URL in "https://github.com/${{ github.repository }}/releases/download/ccache/${NAME}" "https://github.com/ROCKNIX/distribution-cache/releases/download/ccache/${NAME}"; do
+            curl -L --fail --silent --show-error "$URL" | tar -xf - && echo "Cache from $URL" && break
+          done || echo "Cache archive not found, skipping."
 
       - name: Download aarch64 (${{ inputs.DEVICE }})
         uses: actions/download-artifact@v8
@@ -106,11 +108,11 @@ jobs:
         with:
           tag_name: ccache
           files: ccache-aarch64-${{ inputs.DEVICE }}-qt6.tar
-          make_latest: true
+          make_latest: false
           prerelease: true
           body: ccache
-          token: ${{ secrets.GH_PAT }}
-          repository: ${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'distribution-cache' }}
+          token: ${{ github.token }}
+          repository: ${{ github.repository }}
         continue-on-error: true
 
       - name: Compress directory
